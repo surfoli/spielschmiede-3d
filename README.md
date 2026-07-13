@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚒ Spielschmiede 3D
 
-## Getting Started
+Ein 3D-Spiele-Editor für den Browser: **hochkomplexe Spiele bauen, super simpel bedienen.**
+Objekte per Klick platzieren, Eigenschaften und Verhalten zuweisen, sofort spielen — und auf Wunsch baut die KI ganze Level für dich.
 
-First, run the development server:
+### ▶ [Live-Demo öffnen](https://surfoli.github.io/spielschmiede-3d/)
+
+Editor, Play-Modus, Vorlagen und HTML-Export laufen komplett im Browser. Der KI-Assistent ist in der Online-Demo deaktiviert (er braucht einen Server) — lokal mit eigenem API-Schlüssel funktioniert er (siehe unten).
+
+## Starten
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Dann [http://localhost:3000](http://localhost:3000) öffnen. Beim ersten Start ist die Vorlage **Himmelsstürmer** geladen — einfach oben rechts auf **▶ Spielen** klicken.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Was der Editor kann
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Bausteine**: Blöcke, Plattformen, Rampen, Sprungfelder, Münzen, Schlüssel, Türen, Checkpoints, Gegner, Jäger, Lava, Dreh-Fallen, Ziel-Portale, Lichter, Schilder, Deko — per Klick in die 3D-Welt setzen.
+- **Verhalten** kombinieren: Patrouille (auch fahrende Plattformen!), Drehen, Verfolgen, Schweben, Schießen, Sprungfeld.
+- **Physik**: Schwerkraft, Springen (+ Doppelsprung), Kollisionen, bewegliche Plattformen tragen den Spieler, auf Gegner springen besiegt sie.
+- **Spielmechaniken**: Schlüssel öffnen Türen, Checkpoints setzen den Rücksetzpunkt, optionales Zeitlimit für Rennen gegen die Uhr.
+- **Kameras**: Verfolger-Kamera (3rd Person) oder Ego-Perspektive (1st Person).
+- **Siegbedingungen**: Ziel erreichen, alle Münzen sammeln, Punktzahl erreichen — plus Leben & Game Over.
+- **Welt-Stimmung**: Himmel, Horizont, Nebel, Boden, Punktlichter.
+- **Vorlagen**: Himmelsstürmer (Jump'n'Run), Kristall-Labyrinth (Ego-Perspektive), Glut-Arena (Shooter), Uhrwerk-Tempel (Zeitlimit, Schlüssel & Tür), Leere Welt.
+- **Undo/Redo, Autosave** (localStorage), **Speichern/Öffnen** als `.json`.
+- **HTML-Export**: Das fertige Spiel als *einzelne HTML-Datei* — verschicken, doppelklicken, spielen (braucht Internet für die Three.js-Bibliothek vom CDN).
 
-## Learn More
+## Bedienung im Editor
 
-To learn more about Next.js, take a look at the following resources:
+| Aktion | Eingabe |
+|---|---|
+| Objekt auswählen / verschieben | Klick / Ziehen |
+| Höhe ändern | `Shift` + Ziehen |
+| Kamera drehen | auf leere Fläche klicken + ziehen |
+| Kamera schwenken | Rechtsklick + Ziehen |
+| Zoom | Mausrad |
+| Duplizieren / Löschen | `Strg/Cmd+D` / `Entf` |
+| Rückgängig / Wiederholen | `Strg/Cmd+Z` / `+Shift` |
+| Objekt fokussieren | `F` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## KI-Assistent einrichten (optional)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Der ✦ KI-Assistent baut und ändert Level per Chat („Baue einen Parcours über Lava"). Dafür:
 
-## Deploy on Vercel
+```bash
+cp .env.local.example .env.local
+# ANTHROPIC_API_KEY eintragen (oder AI_GATEWAY_API_KEY)
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Technik
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js (App Router) + React für das Editor-UI
+- Three.js für 3D — Editor-Viewport **und** Spiel-Runtime teilen sich [`public/runtime.js`](public/runtime.js); dieselbe Datei wird in den HTML-Export eingebettet
+- Eigene, bewusst einfache AABB-Physik (kein Physik-Framework nötig)
+- KI-Route: AI SDK + Claude (`app/api/ai/route.ts`) — die KI bearbeitet die Szene über strukturierte JSON-Aktionen
