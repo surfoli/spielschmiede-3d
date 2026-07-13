@@ -25,7 +25,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      # npm install statt npm ci: die Lockfile enthält keine Linux-spezifischen
+      # sharp/@emnapi-Optionalpakete (macOS-erzeugt), was npm cis strengen
+      # Sync-Check auf dem Linux-Runner scheitern lässt.
+      - run: npm install --no-audit --no-fund
 
       # Der KI-Assistent braucht einen Server — beim statischen Export nicht dabei.
       - name: API-Route für statischen Export entfernen
